@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sticker Pop Studio Prompt Generator - build custom AI prompts for stickers, emojis, reaction packs, mascots, and decorative sticker designs." />
+  <title>Sticker Pop Studio Prompt Generator</title>
+  <style>
+    :root {
+      --pink: #ff4fa3;
+      --pink-dark: #e92d89;
+      --purple: #7b2cff;
+      --purple-dark: #5518c9;
+      --aqua: #2ed7d3;
+      --aqua-dark: #0ea7a3;
+      --yellow: #ffd75e;
+      --ink: #231942;
+      --muted: #6f6688;
+      --white: #ffffff;
+      --soft: #fff5fb;
+      --soft-purple: #f2ebff;
+      --soft-aqua: #e9fffe;
+      --line: #eadcf4;
+      --shadow: 0 16px 40px rgba(71, 35, 113, 0.16);
+      --shadow-soft: 0 8px 22px rgba(71, 35, 113, 0.10);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, ui-rounded, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 79, 163, 0.16), transparent 28%),
+        radial-gradient(circle at 90% 10%, rgba(46, 215, 211, 0.18), transparent 26%),
+        linear-gradient(180deg, #fffaff 0%, #fdf8ff 52%, #f7ffff 100%);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page-shell {
+      width: min(1200px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: 22px auto 20px;
+      padding: clamp(28px, 5vw, 64px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 34px;
+      background:
+        linear-gradient(135deg, rgba(255, 79, 163, 0.97), rgba(123, 44, 255, 0.96) 58%, rgba(46, 215, 211, 0.96));
+      color: var(--white);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(2px);
+      opacity: 0.35;
+      z-index: -1;
+    }
+
+    .hero::before {
+      width: 240px;
+      height: 240px;
+      top: -90px;
+      right: -40px;
+      background: #ffffff;
+    }
+
+    .hero::after {
+      width: 180px;
+      height: 180px;
+      bottom: -80px;
+      left: 18%;
+      background: #ffd75e;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-bottom: 14px;
+      padding: 8px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.17);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.055em;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 20px 0 0;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 900;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-light {
+      color: var(--purple-dark);
+      background: var(--white);
+      box-shadow: 0 10px 24px rgba(42, 21, 76, 0.2);
+    }
+
+    .btn-ghost {
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .sticker-stage {
+      position: relative;
+      min-height: 330px;
+    }
+
+    .sample-sticker {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 142px;
+      min-height: 142px;
+      padding: 18px;
+      border: 8px solid #ffffff;
+      border-radius: 32px;
+      color: var(--ink);
+      text-align: center;
+      box-shadow: 0 20px 36px rgba(43, 20, 82, 0.28);
+      font-weight: 950;
+      line-height: 1.05;
+    }
+
+    .sample-sticker span {
+      display: block;
+      font-size: 3.2rem;
+      margin-bottom: 6px;
+    }
+
+    .sample-one {
+      top: 8px;
+      left: 8%;
+      transform: rotate(-8deg);
+      background: linear-gradient(145deg, #fff, #ffe0f0);
+    }
+
+    .sample-two {
+      top: 74px;
+      right: 4%;
+      transform: rotate(9deg);
+      background: linear-gradient(145deg, #f1e8ff, #fff);
+    }
+
+    .sample-three {
+      bottom: 0;
+      left: 34%;
+      transform: rotate(-2deg);
+      background: linear-gradient(145deg, #dffefd, #fff);
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 22px;
+      align-items: start;
+      padding-bottom: 56px;
+    }
+
+    .panel {
+      border: 1px solid rgba(233, 220, 244, 0.95);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-head {
+      padding: 22px 24px 12px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--pink-dark);
+      font-size: 0.76rem;
+      font-weight: 950;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .panel h2,
+    .panel h3 {
+      margin: 0;
+    }
+
+    .intro-copy {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .preset-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 24px 22px;
+    }
+
+    .preset-btn {
+      border: 1px solid #dfcaff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: var(--purple-dark);
+      background: var(--soft-purple);
+      font-weight: 850;
+      transition: 0.18s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--purple);
+      background: #e9dcff;
+      transform: translateY(-1px);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 12px;
+      padding: 0 16px 18px;
+    }
+
+    .accordion-item {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--white);
+    }
+
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 17px 18px;
+      border: 0;
+      color: var(--ink);
+      background: linear-gradient(90deg, #fff, #fffaff);
+      text-align: left;
+    }
+
+    .section-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffe0f0, #ede2ff);
+      font-size: 1.15rem;
+    }
+
+    .section-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .section-title {
+      display: block;
+      font-size: 1rem;
+      font-weight: 950;
+    }
+
+    .section-subtitle {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+
+    .lock-btn {
+      display: grid;
+      place-items: center;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #ead9f7;
+      border-radius: 12px;
+      color: var(--purple-dark);
+      background: #fbf8ff;
+      font-size: 1rem;
+    }
+
+    .lock-btn.locked {
+      color: #8c5700;
+      border-color: #f1cf65;
+      background: #fff6cb;
+    }
+
+    .chevron {
+      transition: transform 0.2s ease;
+      font-weight: 950;
+    }
+
+    .accordion-item.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid #f0e6f7;
+    }
+
+    .accordion-item.open .accordion-content {
+      display: block;
+    }
+
+    .field-group {
+      margin-top: 18px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 950;
+    }
+
+    .field-hint {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .chip {
+      position: relative;
+      border: 1px solid #e5d5f2;
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: #4b3d63;
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: 0.16s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: #cba9e8;
+      background: #fff7fc;
+    }
+
+    .chip.selected {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      box-shadow: 0 6px 16px rgba(123, 44, 255, 0.22);
+    }
+
+    .custom-input,
+    .custom-textarea,
+    .select-input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 13px;
+      border: 1px solid #ddcee9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .custom-input:focus,
+    .custom-textarea:focus,
+    .select-input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 4px rgba(123, 44, 255, 0.1);
+    }
+
+    .custom-textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .pack-phrases {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pack-phrase-row {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pack-phrase-row label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 850;
+    }
+
+    .sticky-panel {
+      position: sticky;
+      top: 16px;
+      overflow: hidden;
+    }
+
+    .preview-top {
+      padding: 22px 22px 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+    }
+
+    .preview-top h2 {
+      font-size: 1.32rem;
+    }
+
+    .preview-top p {
+      margin: 7px 0 0;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+
+    .preview-body {
+      padding: 18px;
+    }
+
+    .preview-box {
+      min-height: 310px;
+      max-height: 500px;
+      overflow: auto;
+      padding: 16px;
+      border: 1px dashed #cdaee6;
+      border-radius: 16px;
+      color: #4c425d;
+      background: linear-gradient(180deg, #fffaff, #ffffff);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .preview-placeholder {
+      color: #9385a8;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .action-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 950;
+      transition: 0.18s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .generate-btn {
+      grid-column: 1 / -1;
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      box-shadow: 0 10px 24px rgba(123, 44, 255, 0.22);
+    }
+
+    .random-btn {
+      color: #0c6462;
+      background: #dffefd;
+    }
+
+    .clear-btn {
+      color: #7f2b59;
+      background: #ffe2f1;
+    }
+
+    .copy-btn {
+      grid-column: 1 / -1;
+      color: #4b2c06;
+      background: linear-gradient(135deg, #ffe589, #ffd15a);
+    }
+
+    .status {
+      min-height: 22px;
+      margin: 10px 0 0;
+      color: var(--purple-dark);
+      font-size: 0.84rem;
+      font-weight: 850;
+      text-align: center;
+    }
+
+    .quality-note {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border-radius: 13px;
+      color: #3c3150;
+      background: #f7f0ff;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin: 0 0 32px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.84rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+
+    .floating-emoji-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-emoji {
+      position: absolute;
+      bottom: -90px;
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 28px rgba(79, 40, 120, 0.14);
+      backdrop-filter: blur(8px);
+      font-size: 1.8rem;
+      opacity: 0;
+      animation: floatEmoji 15s linear infinite;
+    }
+
+    .floating-emoji:nth-child(1) { left: 5%; animation-delay: 0s; animation-duration: 16s; }
+    .floating-emoji:nth-child(2) { left: 20%; animation-delay: 4s; animation-duration: 18s; }
+    .floating-emoji:nth-child(3) { left: 38%; animation-delay: 8s; animation-duration: 17s; }
+    .floating-emoji:nth-child(4) { left: 58%; animation-delay: 2s; animation-duration: 19s; }
+    .floating-emoji:nth-child(5) { left: 76%; animation-delay: 6s; animation-duration: 16s; }
+    .floating-emoji:nth-child(6) { left: 90%; animation-delay: 10s; animation-duration: 20s; }
+
+    @keyframes floatEmoji {
+      0% { transform: translateY(0) rotate(-8deg) scale(0.85); opacity: 0; }
+      10% { opacity: 0.78; }
+      50% { transform: translateY(-55vh) rotate(8deg) scale(1); }
+      90% { opacity: 0.68; }
+      100% { transform: translateY(-115vh) rotate(-5deg) scale(0.9); opacity: 0; }
+    }
+
+    .shop-cta {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 22px;
+      margin: 0 auto 26px;
+      padding: 24px 28px;
+      border: 1px solid rgba(234, 220, 244, 0.95);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(247,240,255,0.96));
+      box-shadow: var(--shadow-soft);
+    }
+
+    .shop-cta h2 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      letter-spacing: -0.03em;
+    }
+
+    .shop-cta p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .shop-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 210px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      box-shadow: 0 12px 26px rgba(123, 44, 255, 0.22);
+      font-weight: 950;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .shop-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(123, 44, 255, 0.28);
+    }
+
+    @media (max-width: 980px) {
+
+      .hero-grid,
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sticker-stage {
+        min-height: 300px;
+      }
+
+      .sticky-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page-shell {
+        width: min(100% - 16px, 1200px);
+      }
+
+      .hero {
+        margin-top: 8px;
+        padding: 26px 20px 32px;
+        border-radius: 24px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.35rem, 14vw, 4rem);
+      }
+
+      .hero-actions {
+        display: grid;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .sticker-stage {
+        min-height: 265px;
+      }
+
+      .sample-sticker {
+        width: 118px;
+        min-height: 118px;
+        border-width: 6px;
+        border-radius: 26px;
+        font-size: 0.88rem;
+      }
+
+      .sample-sticker span {
+        font-size: 2.5rem;
+      }
+
+      .panel-head {
+        padding: 20px 18px 12px;
+      }
+
+      .preset-wrap {
+        padding-inline: 18px;
+      }
+
+      .accordion-list {
+        padding-inline: 10px;
+      }
+
+      .accordion-header {
+        padding: 14px 13px;
+      }
+
+      .section-subtitle {
+        display: none;
+      }
+
+      .accordion-content {
+        padding-inline: 13px;
+      }
+
+      .pack-phrase-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .shop-cta {
+        grid-template-columns: 1fr;
+        padding: 22px 18px;
+        text-align: center;
+      }
+
+      .shop-link {
+        width: 100%;
+      }
+
+      .floating-emoji {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-emoji-layer" aria-hidden="true">
+    <span class="floating-emoji">😍</span>
+    <span class="floating-emoji">✨</span>
+    <span class="floating-emoji">😏</span>
+    <span class="floating-emoji">💖</span>
+    <span class="floating-emoji">😂</span>
+    <span class="floating-emoji">🌈</span>
+  </div>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">✨ Custom stickers, emojis & matching packs</div>
+          <h1>Sticker Pop Studio</h1>
+          <p>Build polished AI image prompts for reaction emojis, character stickers, decorative designs, mascots, fantasy characters, and playful matching sticker packs.</p>
+          <div class="hero-actions">
+            <button class="btn btn-light" type="button" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">Start Creating</button>
+            <button class="btn btn-ghost" type="button" id="heroRandomBtn">Surprise Me</button>
+          </div>
+        </div>
+        <div class="sticker-stage" aria-label="Sample sticker previews">
+          <div class="sample-sticker sample-one"><div><span>😍</span>LOVE IT</div></div>
+          <div class="sample-sticker sample-two"><div><span>✨</span>GLAM MODE</div></div>
+          <div class="sample-sticker sample-three"><div><span>😏</span>SIDE-EYE</div></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="generator" class="main-layout">
+      <section class="panel">
+        <div class="panel-head">
+          <p class="eyebrow">Built-in starting points</p>
+          <h2>Choose a preset or build from scratch</h2>
+          <p class="intro-copy">Presets fill the generator for you. You can still change every selection afterward.</p>
+        </div>
+
+        <div class="preset-wrap" id="presetWrap">
+          <button type="button" class="preset-btn" data-preset="kawaii">Kawaii Reaction Pack</button>
+          <button type="button" class="preset-btn" data-preset="glam">Luxury Glam Emoji Set</button>
+          <button type="button" class="preset-btn" data-preset="y2k">Y2K Sticker Sheet</button>
+          <button type="button" class="preset-btn" data-preset="mascot">3D Mascot Pack</button>
+          <button type="button" class="preset-btn" data-preset="selfcare">Self-Care Collection</button>
+          <button type="button" class="preset-btn" data-preset="sideeye">Funny Side-Eye Reactions</button>
+          <button type="button" class="preset-btn" data-preset="faith">Faith & Encouragement</button>
+          <button type="button" class="preset-btn" data-preset="retrofood">Retro Food Set</button>
+        </div>
+
+        <div class="accordion-list" id="accordionList">
+
+          <article class="accordion-item open" data-section="basics">
+            <button type="button" class="accordion-header" aria-expanded="true">
+              <span class="section-icon">🎯</span>
+              <span class="section-title-wrap">
+                <span class="section-title">1. Sticker Basics</span>
+                <span class="section-subtitle">Choose the design type and main subject.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Sticker Basics">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="stickerType">
+                <div class="field-label-row"><span class="field-label">Sticker Type</span><span class="field-hint">Choose one</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="reaction emoji">Reaction Emoji</button>
+                  <button type="button" class="chip" data-value="character sticker">Character Sticker</button>
+                  <button type="button" class="chip" data-value="decorative sticker">Decorative Sticker</button>
+                  <button type="button" class="chip" data-value="matching sticker pack">Matching Sticker Pack</button>
+                </div>
+              </div>
+
+              <div class="field-group" data-group="subjectType">
+                <div class="field-label-row"><span class="field-label">Subject Type</span><span class="field-hint">Choose one</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="human character">Human</button>
+                  <button type="button" class="chip" data-value="animal character">Animal</button>
+                  <button type="button" class="chip" data-value="food character">Food</button>
+                  <button type="button" class="chip" data-value="object character">Object</button>
+                  <button type="button" class="chip" data-value="mascot character">Mascot</button>
+                  <button type="button" class="chip" data-value="fantasy character">Fantasy</button>
+                </div>
+                <input class="custom-input" data-custom-for="subjectType" type="text" placeholder="Custom subject, character, animal, food, object, or mascot" />
+              </div>
+
+              <div class="field-group" data-group="presentation">
+                <div class="field-label-row"><span class="field-label">Character Presentation</span><span class="field-hint">Optional</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="feminine presentation">Feminine</button>
+                  <button type="button" class="chip" data-value="masculine presentation">Masculine</button>
+                  <button type="button" class="chip" data-value="gender-neutral presentation">Gender-Neutral</button>
+                  <button type="button" class="chip" data-value="androgynous presentation">Androgynous</button>
+                  <button type="button" class="chip" data-value="soft playful presentation">Soft Playful</button>
+                  <button type="button" class="chip" data-value="bold expressive presentation">Bold Expressive</button>
+                </div>
+                <input class="custom-input" data-custom-for="presentation" type="text" placeholder="Custom presentation" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="character">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">🧍</span>
+              <span class="section-title-wrap">
+                <span class="section-title">2. Subject & Character</span>
+                <span class="section-subtitle">Shape age, skin tone, body type, and hair.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Subject and Character">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="skinTone">
+                <div class="field-label-row"><span class="field-label">Skin Tone</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="porcelain skin tone">Porcelain</button>
+                  <button type="button" class="chip" data-value="fair skin tone">Fair</button>
+                  <button type="button" class="chip" data-value="light skin tone">Light</button>
+                  <button type="button" class="chip" data-value="medium skin tone">Medium</button>
+                  <button type="button" class="chip" data-value="olive skin tone">Olive</button>
+                  <button type="button" class="chip" data-value="tan skin tone">Tan</button>
+                  <button type="button" class="chip" data-value="caramel skin tone">Caramel</button>
+                  <button type="button" class="chip" data-value="brown skin tone">Brown</button>
+                  <button type="button" class="chip" data-value="deep brown skin tone">Deep Brown</button>
+                  <button type="button" class="chip" data-value="rich dark skin tone">Rich Dark</button>
+                  <button type="button" class="chip" data-value="fantasy-colored skin tone">Fantasy Color</button>
+                </div>
+                <input class="custom-input" data-custom-for="skinTone" type="text" placeholder="Custom skin tone" />
+              </div>
+
+              <div class="field-group" data-group="ageRange">
+                <div class="field-label-row"><span class="field-label">Age Range</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="child">Child</button>
+                  <button type="button" class="chip" data-value="teen">Teen</button>
+                  <button type="button" class="chip" data-value="young adult">Young Adult</button>
+                  <button type="button" class="chip" data-value="adult">Adult</button>
+                  <button type="button" class="chip" data-value="mature adult">Mature Adult</button>
+                  <button type="button" class="chip" data-value="senior">Senior</button>
+                  <button type="button" class="chip" data-value="ageless fantasy character">Ageless Fantasy</button>
+                </div>
+                <input class="custom-input" data-custom-for="ageRange" type="text" placeholder="Custom age range" />
+              </div>
+
+              <div class="field-group" data-group="bodyType">
+                <div class="field-label-row"><span class="field-label">Body Type</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="petite body type">Petite</button>
+                  <button type="button" class="chip" data-value="slim body type">Slim</button>
+                  <button type="button" class="chip" data-value="average body type">Average</button>
+                  <button type="button" class="chip" data-value="athletic body type">Athletic</button>
+                  <button type="button" class="chip" data-value="curvy body type">Curvy</button>
+                  <button type="button" class="chip" data-value="plus-size body type">Plus-Size</button>
+                  <button type="button" class="chip" data-value="muscular body type">Muscular</button>
+                </div>
+                <input class="custom-input" data-custom-for="bodyType" type="text" placeholder="Custom body type" />
+              </div>
+
+              <div class="field-group" data-group="hairTexture">
+                <div class="field-label-row"><span class="field-label">Hair Texture</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="straight hair texture">Straight</button>
+                  <button type="button" class="chip" data-value="wavy hair texture">Wavy</button>
+                  <button type="button" class="chip" data-value="curly hair texture">Curly</button>
+                  <button type="button" class="chip" data-value="coily hair texture">Coily</button>
+                  <button type="button" class="chip" data-value="kinky hair texture">Kinky</button>
+                  <button type="button" class="chip" data-value="loc'd hair texture">Loc’d</button>
+                  <button type="button" class="chip" data-value="braided hair texture">Braided</button>
+                  <button type="button" class="chip" data-value="bald head">Bald</button>
+                </div>
+                <input class="custom-input" data-custom-for="hairTexture" type="text" placeholder="Custom hair texture" />
+              </div>
+
+              <div class="field-group" data-group="hairstyle">
+                <div class="field-label-row"><span class="field-label">Hairstyle</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="long flowing hairstyle">Long Flowing</button>
+                  <button type="button" class="chip" data-value="sleek bob hairstyle">Bob</button>
+                  <button type="button" class="chip" data-value="pixie cut hairstyle">Pixie Cut</button>
+                  <button type="button" class="chip" data-value="high ponytail">High Ponytail</button>
+                  <button type="button" class="chip" data-value="braided updo">Braided Updo</button>
+                  <button type="button" class="chip" data-value="full afro">Afro</button>
+                  <button type="button" class="chip" data-value="long locs">Locs</button>
+                  <button type="button" class="chip" data-value="space buns">Space Buns</button>
+                  <button type="button" class="chip" data-value="buzz cut">Buzz Cut</button>
+                </div>
+                <input class="custom-input" data-custom-for="hairstyle" type="text" placeholder="Custom hairstyle" />
+              </div>
+
+              <div class="field-group" data-group="hairColor">
+                <div class="field-label-row"><span class="field-label">Hair Color</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="black hair">Black</button>
+                  <button type="button" class="chip" data-value="dark brown hair">Dark Brown</button>
+                  <button type="button" class="chip" data-value="chocolate brown hair">Chocolate Brown</button>
+                  <button type="button" class="chip" data-value="blonde hair">Blonde</button>
+                  <button type="button" class="chip" data-value="platinum hair">Platinum</button>
+                  <button type="button" class="chip" data-value="red hair">Red</button>
+                  <button type="button" class="chip" data-value="burgundy hair">Burgundy</button>
+                  <button type="button" class="chip" data-value="pink hair">Pink</button>
+                  <button type="button" class="chip" data-value="purple hair">Purple</button>
+                  <button type="button" class="chip" data-value="blue hair">Blue</button>
+                  <button type="button" class="chip" data-value="rainbow hair">Rainbow</button>
+                </div>
+                <input class="custom-input" data-custom-for="hairColor" type="text" placeholder="Custom hair color or ombré blend" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="reaction">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">😏</span>
+              <span class="section-title-wrap">
+                <span class="section-title">3. Face & Reactions</span>
+                <span class="section-subtitle">Choose the emotion and facial energy.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Face and Reactions">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="emotion">
+                <div class="field-label-row"><span class="field-label">Emotion / Reaction</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="happy expression">Happy</button>
+                  <button type="button" class="chip" data-value="excited expression">Excited</button>
+                  <button type="button" class="chip" data-value="laughing expression">Laughing</button>
+                  <button type="button" class="chip" data-value="crying expression">Crying</button>
+                  <button type="button" class="chip" data-value="dramatic side-eye expression">Side-Eye</button>
+                  <button type="button" class="chip" data-value="confused expression">Confused</button>
+                  <button type="button" class="chip" data-value="angry expression">Angry</button>
+                  <button type="button" class="chip" data-value="shocked expression">Shocked</button>
+                  <button type="button" class="chip" data-value="tired expression">Tired</button>
+                  <button type="button" class="chip" data-value="unbothered expression">Unbothered</button>
+                  <button type="button" class="chip" data-value="celebrating expression">Celebrating</button>
+                  <button type="button" class="chip" data-value="blowing a kiss">Blowing a Kiss</button>
+                  <button type="button" class="chip" data-value="praying expression">Praying</button>
+                  <button type="button" class="chip" data-value="thinking expression">Thinking</button>
+                  <button type="button" class="chip" data-value="heart-hands reaction">Heart Hands</button>
+                  <button type="button" class="chip" data-value="thumbs-up reaction">Thumbs Up</button>
+                  <button type="button" class="chip" data-value="facepalm reaction">Facepalm</button>
+                </div>
+                <input class="custom-input" data-custom-for="emotion" type="text" placeholder="Custom emotion or reaction" />
+              </div>
+
+              <div class="field-group" data-group="faceDetails">
+                <div class="field-label-row"><span class="field-label">Facial Styling</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="large expressive eyes">Large Expressive Eyes</button>
+                  <button type="button" class="chip" data-value="soft natural features">Soft Natural Features</button>
+                  <button type="button" class="chip" data-value="dramatic lashes and glossy lips">Glam Lashes & Glossy Lips</button>
+                  <button type="button" class="chip" data-value="rosy cheeks and tiny nose">Rosy Kawaii Features</button>
+                  <button type="button" class="chip" data-value="bold comic-style expression lines">Comic Expression Lines</button>
+                  <button type="button" class="chip" data-value="realistic editorial facial details">Realistic Editorial Face</button>
+                  <button type="button" class="chip" data-value="minimal emoji-like facial features">Minimal Emoji Face</button>
+                </div>
+                <input class="custom-input" data-custom-for="faceDetails" type="text" placeholder="Custom facial details" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="pose">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">🙌</span>
+              <span class="section-title-wrap">
+                <span class="section-title">4. Pose & Gestures</span>
+                <span class="section-subtitle">Set the body pose and hand gesture.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Pose and Gestures">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="bodyPose">
+                <div class="field-label-row"><span class="field-label">Body Pose</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="standing confidently">Standing Confidently</button>
+                  <button type="button" class="chip" data-value="sitting in a playful pose">Sitting</button>
+                  <button type="button" class="chip" data-value="jumping with excitement">Jumping</button>
+                  <button type="button" class="chip" data-value="dancing">Dancing</button>
+                  <button type="button" class="chip" data-value="leaning casually">Leaning</button>
+                  <button type="button" class="chip" data-value="walking with attitude">Walking</button>
+                  <button type="button" class="chip" data-value="kneeling pose">Kneeling</button>
+                  <button type="button" class="chip" data-value="floating magically">Floating</button>
+                  <button type="button" class="chip" data-value="dynamic action pose">Action Pose</button>
+                </div>
+                <input class="custom-input" data-custom-for="bodyPose" type="text" placeholder="Custom body pose" />
+              </div>
+
+              <div class="field-group" data-group="handGesture">
+                <div class="field-label-row"><span class="field-label">Hand Gesture</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="waving">Waving</button>
+                  <button type="button" class="chip" data-value="holding up a peace sign">Peace Sign</button>
+                  <button type="button" class="chip" data-value="pointing">Pointing</button>
+                  <button type="button" class="chip" data-value="hands on hips">Hands on Hips</button>
+                  <button type="button" class="chip" data-value="forming heart hands">Heart Hands</button>
+                  <button type="button" class="chip" data-value="giving a thumbs up">Thumbs Up</button>
+                  <button type="button" class="chip" data-value="facepalm gesture">Facepalm</button>
+                  <button type="button" class="chip" data-value="praying hands">Praying Hands</button>
+                  <button type="button" class="chip" data-value="blowing a kiss gesture">Blowing a Kiss</button>
+                  <button type="button" class="chip" data-value="arms crossed">Arms Crossed</button>
+                </div>
+                <input class="custom-input" data-custom-for="handGesture" type="text" placeholder="Custom hand gesture" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="fashion">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">👗</span>
+              <span class="section-title-wrap">
+                <span class="section-title">5. Fashion & Accessories</span>
+                <span class="section-subtitle">Build the outfit, shoes, jewelry, headwear, and props.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Fashion and Accessories">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="outfit">
+                <div class="field-label-row"><span class="field-label">Outfit Style</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="casual outfit">Casual</button>
+                  <button type="button" class="chip" data-value="trendy streetwear outfit">Streetwear</button>
+                  <button type="button" class="chip" data-value="luxury glam outfit">Luxury Glam</button>
+                  <button type="button" class="chip" data-value="cozy lounge outfit">Cozy Lounge</button>
+                  <button type="button" class="chip" data-value="business chic outfit">Business Chic</button>
+                  <button type="button" class="chip" data-value="sporty outfit">Sporty</button>
+                  <button type="button" class="chip" data-value="party outfit">Party</button>
+                  <button type="button" class="chip" data-value="fantasy costume">Fantasy Costume</button>
+                  <button type="button" class="chip" data-value="seasonal themed outfit">Seasonal</button>
+                </div>
+                <input class="custom-input" data-custom-for="outfit" type="text" placeholder="Custom outfit description" />
+              </div>
+
+              <div class="field-group" data-group="footwear">
+                <div class="field-label-row"><span class="field-label">Footwear</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="sneakers">Sneakers</button>
+                  <button type="button" class="chip" data-value="heels">Heels</button>
+                  <button type="button" class="chip" data-value="boots">Boots</button>
+                  <button type="button" class="chip" data-value="sandals">Sandals</button>
+                  <button type="button" class="chip" data-value="slippers">Slippers</button>
+                  <button type="button" class="chip" data-value="platform shoes">Platform Shoes</button>
+                  <button type="button" class="chip" data-value="barefoot">Barefoot</button>
+                  <button type="button" class="chip" data-value="fantasy footwear">Fantasy Footwear</button>
+                </div>
+                <input class="custom-input" data-custom-for="footwear" type="text" placeholder="Custom footwear" />
+              </div>
+
+              <div class="field-group" data-group="jewelry">
+                <div class="field-label-row"><span class="field-label">Jewelry</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="no jewelry">No Jewelry</button>
+                  <button type="button" class="chip" data-value="hoop earrings">Hoop Earrings</button>
+                  <button type="button" class="chip" data-value="stud earrings">Stud Earrings</button>
+                  <button type="button" class="chip" data-value="layered necklaces">Layered Necklaces</button>
+                  <button type="button" class="chip" data-value="bracelet stack">Bracelet Stack</button>
+                  <button type="button" class="chip" data-value="statement jewelry">Statement Jewelry</button>
+                  <button type="button" class="chip" data-value="pearls">Pearls</button>
+                  <button type="button" class="chip" data-value="gemstone jewelry">Gemstones</button>
+                </div>
+                <input class="custom-input" data-custom-for="jewelry" type="text" placeholder="Custom jewelry" />
+              </div>
+
+              <div class="field-group" data-group="headwear">
+                <div class="field-label-row"><span class="field-label">Headwear</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="no headwear">None</button>
+                  <button type="button" class="chip" data-value="baseball cap">Baseball Cap</button>
+                  <button type="button" class="chip" data-value="beanie">Beanie</button>
+                  <button type="button" class="chip" data-value="sun hat">Sun Hat</button>
+                  <button type="button" class="chip" data-value="headband">Headband</button>
+                  <button type="button" class="chip" data-value="decorative bow">Bow</button>
+                  <button type="button" class="chip" data-value="bandana">Bandana</button>
+                  <button type="button" class="chip" data-value="fantasy headpiece without crowns or tiaras">Fantasy Headpiece</button>
+                </div>
+                <input class="custom-input" data-custom-for="headwear" type="text" placeholder="Custom headwear — no crowns or tiaras unless specifically typed" />
+              </div>
+
+              <div class="field-group" data-group="props">
+                <div class="field-label-row"><span class="field-label">Prop</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="smartphone prop">Phone</button>
+                  <button type="button" class="chip" data-value="coffee cup prop">Coffee Cup</button>
+                  <button type="button" class="chip" data-value="handbag prop">Handbag</button>
+                  <button type="button" class="chip" data-value="flower bouquet prop">Flowers</button>
+                  <button type="button" class="chip" data-value="gift box prop">Gift Box</button>
+                  <button type="button" class="chip" data-value="microphone prop">Microphone</button>
+                  <button type="button" class="chip" data-value="book prop">Book</button>
+                  <button type="button" class="chip" data-value="makeup item prop">Makeup Item</button>
+                  <button type="button" class="chip" data-value="food item prop">Food Item</button>
+                </div>
+                <input class="custom-input" data-custom-for="props" type="text" placeholder="Custom prop" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="style">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">🎨</span>
+              <span class="section-title-wrap">
+                <span class="section-title">6. Theme & Art Style</span>
+                <span class="section-subtitle">Set the visual mood and illustration style.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Theme and Art Style">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="theme">
+                <div class="field-label-row"><span class="field-label">Sticker Theme</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="cute theme">Cute</button>
+                  <button type="button" class="chip" data-value="luxury glam theme">Luxury Glam</button>
+                  <button type="button" class="chip" data-value="self-care theme">Self-Care</button>
+                  <button type="button" class="chip" data-value="motivational theme">Motivational</button>
+                  <button type="button" class="chip" data-value="seasonal theme">Seasonal</button>
+                  <button type="button" class="chip" data-value="holiday theme">Holiday</button>
+                  <button type="button" class="chip" data-value="food theme">Food</button>
+                  <button type="button" class="chip" data-value="business theme">Business</button>
+                  <button type="button" class="chip" data-value="faith theme">Faith</button>
+                  <button type="button" class="chip" data-value="retro theme">Retro</button>
+                  <button type="button" class="chip" data-value="Y2K theme">Y2K</button>
+                  <button type="button" class="chip" data-value="fantasy theme">Fantasy</button>
+                </div>
+                <input class="custom-input" data-custom-for="theme" type="text" placeholder="Custom sticker theme" />
+              </div>
+
+              <div class="field-group" data-group="artStyle">
+                <div class="field-label-row"><span class="field-label">Art Style</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="cute kawaii illustration style">Cute Kawaii</button>
+                  <button type="button" class="chip" data-value="luxury glam illustration style">Luxury Glam</button>
+                  <button type="button" class="chip" data-value="polished 3D cartoon style">3D Cartoon</button>
+                  <button type="button" class="chip" data-value="chibi illustration style">Chibi</button>
+                  <button type="button" class="chip" data-value="soft watercolor style">Watercolor</button>
+                  <button type="button" class="chip" data-value="hand-drawn illustration style">Hand-Drawn</button>
+                  <button type="button" class="chip" data-value="bold vector style">Bold Vector</button>
+                  <button type="button" class="chip" data-value="retro illustration style">Retro</button>
+                  <button type="button" class="chip" data-value="Y2K graphic style">Y2K</button>
+                  <button type="button" class="chip" data-value="minimal illustration style">Minimal</button>
+                  <button type="button" class="chip" data-value="realistic character sticker style">Realistic Character</button>
+                  <button type="button" class="chip" data-value="layered paper cutout style">Paper Cutout</button>
+                </div>
+                <input class="custom-input" data-custom-for="artStyle" type="text" placeholder="Custom art style" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="color">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">🌈</span>
+              <span class="section-title-wrap">
+                <span class="section-title">7. Colors & Lighting</span>
+                <span class="section-subtitle">Choose the palette and lighting treatment.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Colors and Lighting">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="palette">
+                <div class="field-label-row"><span class="field-label">Color Palette</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="candy pink, purple, aqua, and white palette">Candy Pink</button>
+                  <button type="button" class="chip" data-value="pastel rainbow palette">Pastel Rainbow</button>
+                  <button type="button" class="chip" data-value="bold bright color palette">Bold Brights</button>
+                  <button type="button" class="chip" data-value="black and metallic gold palette">Black & Gold</button>
+                  <button type="button" class="chip" data-value="soft neutral palette">Soft Neutrals</button>
+                  <button type="button" class="chip" data-value="holographic iridescent palette">Holographic</button>
+                  <button type="button" class="chip" data-value="warm retro palette">Retro</button>
+                  <button type="button" class="chip" data-value="pink, silver, aqua, and purple Y2K palette">Y2K</button>
+                </div>
+                <input class="custom-input" data-custom-for="palette" type="text" placeholder="Custom palette or hex codes, e.g. #FF4FA3, #7B2CFF, #2ED7D3" />
+              </div>
+
+              <div class="field-group" data-group="lighting">
+                <div class="field-label-row"><span class="field-label">Lighting</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="soft studio lighting">Soft Studio</button>
+                  <button type="button" class="chip" data-value="bright even lighting">Bright Even</button>
+                  <button type="button" class="chip" data-value="glossy product lighting">Glossy Product</button>
+                  <button type="button" class="chip" data-value="warm glowing light">Warm Glow</button>
+                  <button type="button" class="chip" data-value="neon glow lighting">Neon Glow</button>
+                  <button type="button" class="chip" data-value="dramatic rim lighting">Dramatic Rim</button>
+                  <button type="button" class="chip" data-value="soft diffused light">Soft Diffused</button>
+                </div>
+                <input class="custom-input" data-custom-for="lighting" type="text" placeholder="Custom lighting description" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="background">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">🖼️</span>
+              <span class="section-title-wrap">
+                <span class="section-title">8. Background & Border</span>
+                <span class="section-subtitle">Choose export background and sticker edge.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Background and Border">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="background">
+                <div class="field-label-row"><span class="field-label">Background</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="fully transparent background">Transparent</button>
+                  <button type="button" class="chip" data-value="solid color background">Solid Color</button>
+                  <button type="button" class="chip" data-value="smooth gradient background">Gradient</button>
+                  <button type="button" class="chip" data-value="playful patterned background">Patterned</button>
+                  <button type="button" class="chip" data-value="soft glow background">Soft Glow</button>
+                  <button type="button" class="chip" data-value="simple illustrated scene background">Scene Background</button>
+                </div>
+                <input class="custom-input" data-custom-for="background" type="text" placeholder="Custom background description" />
+              </div>
+
+              <div class="field-group" data-group="border">
+                <div class="field-label-row"><span class="field-label">Border Style</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="no border">No Border</button>
+                  <button type="button" class="chip" data-value="thick clean white outline">White Outline</button>
+                  <button type="button" class="chip" data-value="bold black outline">Black Outline</button>
+                  <button type="button" class="chip" data-value="custom-colored outline">Colored Outline</button>
+                  <button type="button" class="chip" data-value="clean double outline">Double Outline</button>
+                  <button type="button" class="chip" data-value="sparkling glitter edge">Glitter Edge</button>
+                  <button type="button" class="chip" data-value="iridescent holographic edge">Holographic Edge</button>
+                  <button type="button" class="chip" data-value="reflective chrome edge">Chrome Edge</button>
+                </div>
+                <input class="custom-input" data-custom-for="border" type="text" placeholder="Custom border color, width, or style" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="finish">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">💎</span>
+              <span class="section-title-wrap">
+                <span class="section-title">9. Finish & Shape</span>
+                <span class="section-subtitle">Pick the material finish and sticker shape.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Finish and Shape">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="finish">
+                <div class="field-label-row"><span class="field-label">Finish & Texture</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="glossy vinyl finish">Glossy Vinyl</button>
+                  <button type="button" class="chip" data-value="smooth matte finish">Matte</button>
+                  <button type="button" class="chip" data-value="sparkling glitter finish">Glitter</button>
+                  <button type="button" class="chip" data-value="iridescent holographic finish">Holographic</button>
+                  <button type="button" class="chip" data-value="reflective chrome finish">Chrome</button>
+                  <button type="button" class="chip" data-value="soft dimensional puffy sticker finish">Puffy Sticker</button>
+                  <button type="button" class="chip" data-value="clear laminated finish">Laminated</button>
+                  <button type="button" class="chip" data-value="embossed raised texture">Embossed</button>
+                  <button type="button" class="chip" data-value="metallic foil details">Metallic Foil</button>
+                  <button type="button" class="chip" data-value="textured paper finish">Paper Texture</button>
+                </div>
+                <input class="custom-input" data-custom-for="finish" type="text" placeholder="Custom finish or texture" />
+              </div>
+
+              <div class="field-group" data-group="shape">
+                <div class="field-label-row"><span class="field-label">Sticker Shape</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="die-cut sticker shape following the subject silhouette">Die-Cut</button>
+                  <button type="button" class="chip" data-value="circle sticker shape">Circle</button>
+                  <button type="button" class="chip" data-value="square sticker shape">Square</button>
+                  <button type="button" class="chip" data-value="rounded square sticker shape">Rounded Square</button>
+                  <button type="button" class="chip" data-value="heart-shaped sticker">Heart</button>
+                  <button type="button" class="chip" data-value="star-shaped sticker">Star</button>
+                  <button type="button" class="chip" data-value="speech-bubble sticker shape">Speech Bubble</button>
+                  <button type="button" class="chip" data-value="cloud-shaped sticker">Cloud</button>
+                  <button type="button" class="chip" data-value="oval sticker shape">Oval</button>
+                </div>
+                <input class="custom-input" data-custom-for="shape" type="text" placeholder="Custom sticker shape" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="text">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">💬</span>
+              <span class="section-title-wrap">
+                <span class="section-title">10. Text Controls</span>
+                <span class="section-subtitle">Add optional wording and typography styling.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Text Controls">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group">
+                <div class="field-label-row"><span class="field-label">Custom Phrase</span><span class="field-hint">Optional</span></div>
+                <input class="custom-input" id="customPhrase" type="text" placeholder='Example: "Not today!"' />
+              </div>
+
+              <div class="field-group" data-group="fontStyle">
+                <div class="field-label-row"><span class="field-label">Font Style</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="bold bubble lettering">Bold Bubble</button>
+                  <button type="button" class="chip" data-value="rounded sans-serif lettering">Rounded Sans</button>
+                  <button type="button" class="chip" data-value="handwritten lettering">Handwritten</button>
+                  <button type="button" class="chip" data-value="retro display lettering">Retro Display</button>
+                  <button type="button" class="chip" data-value="Y2K bubble lettering">Y2K Bubble</button>
+                  <button type="button" class="chip" data-value="luxury script lettering">Luxury Script</button>
+                  <button type="button" class="chip" data-value="comic-style lettering">Comic</button>
+                  <button type="button" class="chip" data-value="minimal sans-serif lettering">Minimal Sans</button>
+                </div>
+                <input class="custom-input" data-custom-for="fontStyle" type="text" placeholder="Custom font description" />
+              </div>
+
+              <div class="field-group" data-group="textColor">
+                <div class="field-label-row"><span class="field-label">Text Color</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="white text">White</button>
+                  <button type="button" class="chip" data-value="black text">Black</button>
+                  <button type="button" class="chip" data-value="pink text">Pink</button>
+                  <button type="button" class="chip" data-value="purple text">Purple</button>
+                  <button type="button" class="chip" data-value="aqua text">Aqua</button>
+                  <button type="button" class="chip" data-value="metallic gold text">Gold</button>
+                  <button type="button" class="chip" data-value="multicolor gradient text">Gradient</button>
+                </div>
+                <input class="custom-input" data-custom-for="textColor" type="text" placeholder="Custom text color or hex code" />
+              </div>
+
+              <div class="field-group" data-group="textPlacement">
+                <div class="field-label-row"><span class="field-label">Text Placement</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="text above the subject">Above</button>
+                  <button type="button" class="chip" data-value="text below the subject">Below</button>
+                  <button type="button" class="chip" data-value="text beside the subject">Beside</button>
+                  <button type="button" class="chip" data-value="text wrapped around the subject">Wrapped Around</button>
+                  <button type="button" class="chip" data-value="text inside a speech bubble">Speech Bubble</button>
+                  <button type="button" class="chip" data-value="text integrated into the sticker shape">Integrated</button>
+                </div>
+                <input class="custom-input" data-custom-for="textPlacement" type="text" placeholder="Custom text placement" />
+              </div>
+
+              <div class="field-group" data-group="textEffect">
+                <div class="field-label-row"><span class="field-label">Text Effect</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="no text effect">None</button>
+                  <button type="button" class="chip" data-value="white outline around text">White Outline</button>
+                  <button type="button" class="chip" data-value="soft drop shadow behind text">Drop Shadow</button>
+                  <button type="button" class="chip" data-value="glitter text effect">Glitter</button>
+                  <button type="button" class="chip" data-value="chrome text effect">Chrome</button>
+                  <button type="button" class="chip" data-value="puffy dimensional text">Puffy</button>
+                  <button type="button" class="chip" data-value="neon glow text effect">Neon Glow</button>
+                  <button type="button" class="chip" data-value="holographic text effect">Holographic</button>
+                </div>
+                <input class="custom-input" data-custom-for="textEffect" type="text" placeholder="Custom text effect" />
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="pack">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">🧩</span>
+              <span class="section-title-wrap">
+                <span class="section-title">11. Sticker Pack Settings</span>
+                <span class="section-subtitle">Set quantity, phrases, and collection layout.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Sticker Pack Settings">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group" data-group="packSize">
+                <div class="field-label-row"><span class="field-label">Pack Size</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="1">Single Sticker</button>
+                  <button type="button" class="chip" data-value="3">3-Pack</button>
+                  <button type="button" class="chip" data-value="5">5-Pack</button>
+                  <button type="button" class="chip" data-value="8">8-Pack</button>
+                </div>
+              </div>
+
+              <div class="field-group" data-group="packStyle">
+                <div class="field-label-row"><span class="field-label">Pack Consistency</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="one shared theme with mixed characters, objects, reactions, and decorative elements">Mixed Subjects, Same Theme</button>
+                  <button type="button" class="chip" data-value="one consistent character shown with different reactions and poses">Same Character, Mixed Reactions</button>
+                  <button type="button" class="chip" data-value="coordinated character and matching decorative accent stickers">Character + Decorative Accents</button>
+                  <button type="button" class="chip" data-value="coordinated food, object, and phrase stickers">Objects + Phrases</button>
+                  <button type="button" class="chip" data-value="a balanced mixed collection with one unified color palette">Balanced Variety Pack</button>
+                </div>
+                <input class="custom-input" data-custom-for="packStyle" type="text" placeholder="Custom pack consistency instructions" />
+              </div>
+
+              <div class="field-group" data-group="packLayout">
+                <div class="field-label-row"><span class="field-label">Pack Arrangement</span></div>
+                <div class="chips">
+                  <button type="button" class="chip" data-value="playful collection with varied sizes, varied angles, and slight controlled overlap">Playful Collection</button>
+                  <button type="button" class="chip" data-value="clean evenly spaced sticker sheet with no overlap">Clean Sticker Sheet</button>
+                  <button type="button" class="chip" data-value="organized grid with equal spacing">Organized Grid</button>
+                  <button type="button" class="chip" data-value="arched collection with a centered hero sticker">Centered Hero Layout</button>
+                  <button type="button" class="chip" data-value="scattered scrapbook-style arrangement with all edges visible">Scrapbook Scatter</button>
+                </div>
+                <input class="custom-input" data-custom-for="packLayout" type="text" placeholder="Custom pack arrangement" />
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row"><span class="field-label">Individual Sticker Phrases</span><span class="field-hint">Changes with pack size</span></div>
+                <div class="pack-phrases" id="packPhrases"></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="accordion-item" data-section="extra">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span class="section-icon">📝</span>
+              <span class="section-title-wrap">
+                <span class="section-title">12. Extra Custom Details</span>
+                <span class="section-subtitle">Add any final visual direction you do not want missed.</span>
+              </span>
+              <span class="lock-btn" role="button" tabindex="0" aria-label="Lock Extra Custom Details">🔓</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="accordion-content">
+              <div class="field-group">
+                <div class="field-label-row"><span class="field-label">Extra Creative Instructions</span></div>
+                <textarea class="custom-textarea" id="extraDetails" placeholder="Example: add tiny butterflies, a matching mini coffee cup, dramatic eyelashes, and a playful editorial attitude."></textarea>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <aside class="panel sticky-panel">
+        <div class="preview-top">
+          <p class="eyebrow" style="color:#fff8b7;">Your finished prompt</p>
+          <h2>Prompt Preview</h2>
+          <p>Click Generate Prompt when your choices are ready.</p>
+        </div>
+        <div class="preview-body">
+          <div class="preview-box" id="previewBox" aria-live="polite">
+            <span class="preview-placeholder">Your complete sticker or emoji prompt will appear here.</span>
+          </div>
+
+          <div class="action-grid">
+            <button type="button" class="action-btn generate-btn" id="generateBtn">Generate Prompt</button>
+            <button type="button" class="action-btn random-btn" id="randomizeBtn">Randomize Unlocked</button>
+            <button type="button" class="action-btn clear-btn" id="clearBtn">Clear All</button>
+            <button type="button" class="action-btn copy-btn" id="copyBtn">Copy Prompt</button>
+          </div>
+
+          <p class="status" id="statusMessage"></p>
+
+          <div class="quality-note">
+            Automatic quality instructions include crisp edges, clean cutouts, high resolution, print-ready detail, complete uncropped sticker edges, and clean separation between designs.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <section class="shop-cta" aria-label="Shop more products">
+      <div>
+        <p class="eyebrow">Keep creating</p>
+        <h2>Shop More Products</h2>
+        <p>Explore more prompt generators, creative tools, and resources at Glam Hustle Hub.</p>
+      </div>
+      <a class="shop-link" href="https://glamhustlehub.com" target="_blank" rel="noopener noreferrer">Visit glamhustlehub.com</a>
+    </section>
+
+    <p class="footer-note">Sticker Pop Studio creates prompts only. Generated results depend on the AI image tool you use.</p>
+  </div>
+
+  <script>
+    (() => {
+      const state = {
+        selections: {},
+        locks: new Set(),
+        generatedPrompt: ""
+      };
+
+      const groups = Array.from(document.querySelectorAll("[data-group]"));
+      const previewBox = document.getElementById("previewBox");
+      const statusMessage = document.getElementById("statusMessage");
+      const packPhrases = document.getElementById("packPhrases");
+
+      const presetData = {
+        kawaii: {
+          stickerType: "matching sticker pack",
+          subjectType: "human character",
+          presentation: "feminine presentation",
+          skinTone: "brown skin tone",
+          ageRange: "young adult",
+          bodyType: "curvy body type",
+          hairTexture: "curly hair texture",
+          hairstyle: "space buns",
+          hairColor: "pink hair",
+          emotion: "excited expression",
+          faceDetails: "rosy cheeks and tiny nose",
+          bodyPose: "jumping with excitement",
+          handGesture: "forming heart hands",
+          outfit: "casual outfit",
+          footwear: "sneakers",
+          jewelry: "stud earrings",
+          headwear: "decorative bow",
+          props: "coffee cup prop",
+          theme: "cute theme",
+          artStyle: "cute kawaii illustration style",
+          palette: "pastel rainbow palette",
+          lighting: "bright even lighting",
+          background: "fully transparent background",
+          border: "thick clean white outline",
+          finish: "glossy vinyl finish",
+          shape: "die-cut sticker shape following the subject silhouette",
+          fontStyle: "bold bubble lettering",
+          textColor: "pink text",
+          textPlacement: "text below the subject",
+          textEffect: "white outline around text",
+          packSize: "5",
+          packStyle: "one shared theme with mixed characters, objects, reactions, and decorative elements",
+          packLayout: "playful collection with varied sizes, varied angles, and slight controlled overlap"
+        },
+        glam: {
+          stickerType: "matching sticker pack",
+          subjectType: "human character",
+          presentation: "feminine presentation",
+          skinTone: "deep brown skin tone",
+          ageRange: "adult",
+          bodyType: "plus-size body type",
+          hairTexture: "wavy hair texture",
+          hairstyle: "long flowing hairstyle",
+          hairColor: "black hair",
+          emotion: "unbothered expression",
+          faceDetails: "dramatic lashes and glossy lips",
+          bodyPose: "standing confidently",
+          handGesture: "hands on hips",
+          outfit: "luxury glam outfit",
+          footwear: "heels",
+          jewelry: "statement jewelry",
+          headwear: "no headwear",
+          props: "handbag prop",
+          theme: "luxury glam theme",
+          artStyle: "realistic character sticker style",
+          palette: "black and metallic gold palette",
+          lighting: "glossy product lighting",
+          background: "fully transparent background",
+          border: "thick clean white outline",
+          finish: "metallic foil details",
+          shape: "die-cut sticker shape following the subject silhouette",
+          fontStyle: "luxury script lettering",
+          textColor: "metallic gold text",
+          textPlacement: "text wrapped around the subject",
+          textEffect: "soft drop shadow behind text",
+          packSize: "3",
+          packStyle: "one consistent character shown with different reactions and poses",
+          packLayout: "arched collection with a centered hero sticker"
+        },
+        y2k: {
+          stickerType: "matching sticker pack",
+          subjectType: "human character",
+          presentation: "feminine presentation",
+          skinTone: "caramel skin tone",
+          ageRange: "young adult",
+          bodyType: "slim body type",
+          hairTexture: "straight hair texture",
+          hairstyle: "high ponytail",
+          hairColor: "platinum hair",
+          emotion: "happy expression",
+          faceDetails: "large expressive eyes",
+          bodyPose: "leaning casually",
+          handGesture: "holding up a peace sign",
+          outfit: "trendy streetwear outfit",
+          footwear: "platform shoes",
+          jewelry: "hoop earrings",
+          headwear: "decorative bow",
+          props: "smartphone prop",
+          theme: "Y2K theme",
+          artStyle: "Y2K graphic style",
+          palette: "pink, silver, aqua, and purple Y2K palette",
+          lighting: "neon glow lighting",
+          background: "soft glow background",
+          border: "iridescent holographic edge",
+          finish: "iridescent holographic finish",
+          shape: "star-shaped sticker",
+          fontStyle: "Y2K bubble lettering",
+          textColor: "multicolor gradient text",
+          textPlacement: "text integrated into the sticker shape",
+          textEffect: "holographic text effect",
+          packSize: "5",
+          packStyle: "one shared theme with mixed characters, objects, reactions, and decorative elements",
+          packLayout: "scattered scrapbook-style arrangement with all edges visible"
+        },
+        mascot: {
+          stickerType: "matching sticker pack",
+          subjectType: "mascot character",
+          presentation: "gender-neutral presentation",
+          emotion: "excited expression",
+          faceDetails: "large expressive eyes",
+          bodyPose: "dynamic action pose",
+          handGesture: "giving a thumbs up",
+          outfit: "sporty outfit",
+          footwear: "sneakers",
+          headwear: "baseball cap",
+          props: "microphone prop",
+          theme: "business theme",
+          artStyle: "polished 3D cartoon style",
+          palette: "bold bright color palette",
+          lighting: "glossy product lighting",
+          background: "fully transparent background",
+          border: "thick clean white outline",
+          finish: "glossy vinyl finish",
+          shape: "die-cut sticker shape following the subject silhouette",
+          fontStyle: "rounded sans-serif lettering",
+          textColor: "white text",
+          textPlacement: "text below the subject",
+          textEffect: "soft drop shadow behind text",
+          packSize: "3",
+          packStyle: "one consistent character shown with different reactions and poses",
+          packLayout: "organized grid with equal spacing"
+        },
+        selfcare: {
+          stickerType: "matching sticker pack",
+          subjectType: "object character",
+          presentation: "soft playful presentation",
+          emotion: "happy expression",
+          faceDetails: "minimal emoji-like facial features",
+          bodyPose: "floating magically",
+          handGesture: "forming heart hands",
+          outfit: "cozy lounge outfit",
+          footwear: "slippers",
+          props: "coffee cup prop",
+          theme: "self-care theme",
+          artStyle: "hand-drawn illustration style",
+          palette: "soft neutral palette",
+          lighting: "soft diffused light",
+          background: "fully transparent background",
+          border: "thick clean white outline",
+          finish: "smooth matte finish",
+          shape: "die-cut sticker shape following the subject silhouette",
+          fontStyle: "handwritten lettering",
+          textColor: "purple text",
+          textPlacement: "text beside the subject",
+          textEffect: "no text effect",
+          packSize: "5",
+          packStyle: "coordinated character and matching decorative accent stickers",
+          packLayout: "clean evenly spaced sticker sheet with no overlap"
+        },
+        sideeye: {
+          stickerType: "matching sticker pack",
+          subjectType: "human character",
+          presentation: "feminine presentation",
+          skinTone: "rich dark skin tone",
+          ageRange: "mature adult",
+          bodyType: "curvy body type",
+          hairTexture: "coily hair texture",
+          hairstyle: "full afro",
+          hairColor: "black hair",
+          emotion: "dramatic side-eye expression",
+          faceDetails: "dramatic lashes and glossy lips",
+          bodyPose: "standing confidently",
+          handGesture: "arms crossed",
+          outfit: "business chic outfit",
+          footwear: "heels",
+          jewelry: "hoop earrings",
+          headwear: "no headwear",
+          props: "coffee cup prop",
+          theme: "motivational theme",
+          artStyle: "bold vector style",
+          palette: "bold bright color palette",
+          lighting: "bright even lighting",
+          background: "fully transparent background",
+          border: "bold black outline",
+          finish: "glossy vinyl finish",
+          shape: "speech-bubble sticker shape",
+          fontStyle: "comic-style lettering",
+          textColor: "black text",
+          textPlacement: "text inside a speech bubble",
+          textEffect: "white outline around text",
+          packSize: "3",
+          packStyle: "one consistent character shown with different reactions and poses",
+          packLayout: "playful collection with varied sizes, varied angles, and slight controlled overlap"
+        },
+        faith: {
+          stickerType: "matching sticker pack",
+          subjectType: "human character",
+          presentation: "feminine presentation",
+          skinTone: "brown skin tone",
+          ageRange: "adult",
+          bodyType: "average body type",
+          hairTexture: "braided hair texture",
+          hairstyle: "braided updo",
+          hairColor: "dark brown hair",
+          emotion: "praying expression",
+          faceDetails: "soft natural features",
+          bodyPose: "sitting in a playful pose",
+          handGesture: "praying hands",
+          outfit: "casual outfit",
+          footwear: "sandals",
+          jewelry: "pearls",
+          headwear: "headband",
+          props: "book prop",
+          theme: "faith theme",
+          artStyle: "soft watercolor style",
+          palette: "soft neutral palette",
+          lighting: "warm glowing light",
+          background: "soft glow background",
+          border: "thick clean white outline",
+          finish: "textured paper finish",
+          shape: "cloud-shaped sticker",
+          fontStyle: "handwritten lettering",
+          textColor: "metallic gold text",
+          textPlacement: "text above the subject",
+          textEffect: "soft drop shadow behind text",
+          packSize: "5",
+          packStyle: "coordinated character and matching decorative accent stickers",
+          packLayout: "clean evenly spaced sticker sheet with no overlap"
+        },
+        retrofood: {
+          stickerType: "matching sticker pack",
+          subjectType: "food character",
+          presentation: "bold expressive presentation",
+          emotion: "happy expression",
+          faceDetails: "minimal emoji-like facial features",
+          bodyPose: "dancing",
+          handGesture: "waving",
+          props: "food item prop",
+          theme: "food theme",
+          artStyle: "retro illustration style",
+          palette: "warm retro palette",
+          lighting: "bright even lighting",
+          background: "patterned background",
+          border: "thick clean white outline",
+          finish: "smooth matte finish",
+          shape: "die-cut sticker shape following the subject silhouette",
+          fontStyle: "retro display lettering",
+          textColor: "black text",
+          textPlacement: "text wrapped around the subject",
+          textEffect: "white outline around text",
+          packSize: "8",
+          packStyle: "coordinated food, object, and phrase stickers",
+          packLayout: "scattered scrapbook-style arrangement with all edges visible"
+        }
+      };
+
+      function showStatus(message) {
+        statusMessage.textContent = message;
+        window.clearTimeout(showStatus.timer);
+        showStatus.timer = window.setTimeout(() => {
+          statusMessage.textContent = "";
+        }, 2400);
+      }
+
+      function getSectionForGroup(groupEl) {
+        return groupEl.closest(".accordion-item");
+      }
+
+      function isSectionLocked(sectionEl) {
+        return state.locks.has(sectionEl.dataset.section);
+      }
+
+      function setSelection(groupName, value) {
+        const group = document.querySelector(`[data-group="${groupName}"]`);
+        if (!group) return;
+        const chips = Array.from(group.querySelectorAll(".chip"));
+        chips.forEach(chip => chip.classList.toggle("selected", chip.dataset.value === String(value)));
+        state.selections[groupName] = String(value);
+
+        if (groupName === "packSize") {
+          renderPackPhraseFields(Number(value));
+        }
+      }
+
+      function clearSelection(groupName) {
+        const group = document.querySelector(`[data-group="${groupName}"]`);
+        if (!group) return;
+        group.querySelectorAll(".chip").forEach(chip => chip.classList.remove("selected"));
+        delete state.selections[groupName];
+      }
+
+      function valueFor(groupName) {
+        const custom = document.querySelector(`[data-custom-for="${groupName}"]`);
+        if (custom && custom.value.trim()) return custom.value.trim();
+        return state.selections[groupName] || "";
+      }
+
+      function titleCaseWords(text) {
+        return text.replace(/\b\w/g, c => c.toUpperCase());
+      }
+
+      function renderPackPhraseFields(count = 1) {
+        const existing = Array.from(packPhrases.querySelectorAll("input")).map(input => input.value);
+        packPhrases.innerHTML = "";
+        const safeCount = [1, 3, 5, 8].includes(count) ? count : 1;
+
+        for (let i = 0; i < safeCount; i++) {
+          const row = document.createElement("div");
+          row.className = "pack-phrase-row";
+          row.innerHTML = `
+            <label for="phrase-${i + 1}">${safeCount === 1 ? "Sticker Phrase" : `Sticker ${i + 1}`}</label>
+            <input class="custom-input" style="margin-top:0;" id="phrase-${i + 1}" type="text" placeholder="Optional phrase for sticker ${i + 1}" value="${existing[i] ? existing[i].replace(/"/g, "&quot;") : ""}">
+          `;
+          packPhrases.appendChild(row);
+        }
+      }
+
+      function randomizeUnlocked() {
+        groups.forEach(group => {
+          const section = getSectionForGroup(group);
+          if (isSectionLocked(section)) return;
+          const chips = Array.from(group.querySelectorAll(".chip"));
+          if (!chips.length) return;
+          const randomChip = chips[Math.floor(Math.random() * chips.length)];
+          setSelection(group.dataset.group, randomChip.dataset.value);
+        });
+
+        document.querySelectorAll("[data-custom-for]").forEach(input => {
+          const group = input.closest("[data-group]");
+          if (!group) return;
+          const section = getSectionForGroup(group);
+          if (!isSectionLocked(section)) input.value = "";
+        });
+
+        document.querySelectorAll(".accordion-item").forEach(section => {
+          if (isSectionLocked(section)) return;
+          if (section.dataset.section === "text") {
+            document.getElementById("customPhrase").value = "";
+          }
+          if (section.dataset.section === "extra") {
+            document.getElementById("extraDetails").value = "";
+          }
+        });
+
+        const randomPhrases = [
+          "Love this!", "Not today", "Big mood", "You got this", "Too cute",
+          "Stay glowing", "Say less", "Main character", "Blessed", "Period!"
+        ];
+        packPhrases.querySelectorAll("input").forEach(input => {
+          input.value = randomPhrases[Math.floor(Math.random() * randomPhrases.length)];
+        });
+
+        showStatus("Unlocked choices randomized.");
+      }
+
+      function clearAll() {
+        state.selections = {};
+        state.locks.clear();
+        state.generatedPrompt = "";
+
+        document.querySelectorAll(".chip").forEach(chip => chip.classList.remove("selected"));
+        document.querySelectorAll(".custom-input, .custom-textarea").forEach(input => input.value = "");
+        document.querySelectorAll(".lock-btn").forEach(btn => {
+          btn.classList.remove("locked");
+          btn.textContent = "🔓";
+        });
+
+        previewBox.innerHTML = '<span class="preview-placeholder">Your complete sticker or emoji prompt will appear here.</span>';
+        renderPackPhraseFields(1);
+        showStatus("Everything cleared.");
+      }
+
+      function applyPreset(name) {
+        const preset = presetData[name];
+        if (!preset) return;
+
+        Object.entries(preset).forEach(([groupName, value]) => setSelection(groupName, value));
+
+        const phrasesByPreset = {
+          kawaii: ["So Cute!", "Love It!", "Yay!", "Bestie!", "Big Hugs!"],
+          glam: ["Glam Mode", "Unbothered", "Main Character"],
+          y2k: ["So Fetch", "Text Me", "Iconic", "Obsessed", "Cute AF"],
+          mascot: ["Let's Go!", "You Got This!", "Big Win!"],
+          selfcare: ["Rest", "Hydrate", "Breathe", "Reset", "Be Gentle"],
+          sideeye: ["Girl, Please", "Not Today", "Be Serious"],
+          faith: ["Blessed", "Keep Faith", "God Got Me", "Pray First", "Grace Wins"],
+          retrofood: ["Sweet!", "Hot Stuff", "Fresh", "Yum", "Snack Time", "Good Vibes", "So Tasty", "Treat Yourself"]
+        };
+
+        const phrases = phrasesByPreset[name] || [];
+        packPhrases.querySelectorAll("input").forEach((input, index) => {
+          input.value = phrases[index] || "";
+        });
+
+        document.getElementById("customPhrase").value = "";
+        showStatus(`${titleCaseWords(name)} preset loaded.`);
+      }
+
+      function makeList(items) {
+        const clean = items.filter(Boolean);
+        if (!clean.length) return "";
+        if (clean.length === 1) return clean[0];
+        if (clean.length === 2) return `${clean[0]} and ${clean[1]}`;
+        return `${clean.slice(0, -1).join(", ")}, and ${clean[clean.length - 1]}`;
+      }
+
+      function generatePrompt() {
+        const stickerType = valueFor("stickerType") || "custom sticker design";
+        const subjectType = valueFor("subjectType") || "original character";
+        const presentation = valueFor("presentation");
+        const skinTone = valueFor("skinTone");
+        const ageRange = valueFor("ageRange");
+        const bodyType = valueFor("bodyType");
+        const hairTexture = valueFor("hairTexture");
+        const hairstyle = valueFor("hairstyle");
+        const hairColor = valueFor("hairColor");
+        const emotion = valueFor("emotion");
+        const faceDetails = valueFor("faceDetails");
+        const bodyPose = valueFor("bodyPose");
+        const handGesture = valueFor("handGesture");
+        const outfit = valueFor("outfit");
+        const footwear = valueFor("footwear");
+        const jewelry = valueFor("jewelry");
+        const headwear = valueFor("headwear");
+        const props = valueFor("props");
+        const theme = valueFor("theme");
+        const artStyle = valueFor("artStyle");
+        const palette = valueFor("palette");
+        const lighting = valueFor("lighting");
+        const background = valueFor("background");
+        const border = valueFor("border");
+        const finish = valueFor("finish");
+        const shape = valueFor("shape");
+        const fontStyle = valueFor("fontStyle");
+        const textColor = valueFor("textColor");
+        const textPlacement = valueFor("textPlacement");
+        const textEffect = valueFor("textEffect");
+        const packStyle = valueFor("packStyle");
+        const packLayout = valueFor("packLayout");
+        const packSize = Number(valueFor("packSize") || 1);
+        const customPhrase = document.getElementById("customPhrase").value.trim();
+        const extraDetails = document.getElementById("extraDetails").value.trim();
+        const phrases = Array.from(packPhrases.querySelectorAll("input"))
+          .map(input => input.value.trim())
+          .filter(Boolean);
+
+        const characterDetails = makeList([
+          presentation,
+          skinTone,
+          ageRange ? `${ageRange} age range` : "",
+          bodyType,
+          hairTexture,
+          hairstyle,
+          hairColor
+        ]);
+
+        const expressionDetails = makeList([emotion, faceDetails]);
+        const poseDetails = makeList([bodyPose, handGesture]);
+        const fashionDetails = makeList([outfit, footwear, jewelry, headwear, props]);
+
+        let prompt = `Create a polished ${stickerType} featuring an original ${subjectType}`;
+
+        if (characterDetails) {
+          prompt += ` with ${characterDetails}`;
+        }
+
+        if (expressionDetails) {
+          prompt += `. Give the subject ${expressionDetails}`;
+        }
+
+        if (poseDetails) {
+          prompt += `, shown ${poseDetails}`;
+        }
+
+        if (fashionDetails) {
+          prompt += `. Style the design with ${fashionDetails}`;
+        }
+
+        if (theme || artStyle) {
+          prompt += `. Use ${makeList([theme, artStyle])}`;
+        }
+
+        if (palette) {
+          prompt += ` with a ${palette}`;
+        }
+
+        if (lighting) {
+          prompt += ` and ${lighting}`;
+        }
+
+        if (shape || finish || border) {
+          prompt += `. Render it as ${makeList([shape, finish, border])}`;
+        }
+
+        if (background) {
+          if (background === "fully transparent background") {
+            prompt += `. Isolate the complete design on a fully transparent background with clean edges and no shadow box`;
+          } else {
+            prompt += `. Place it on a ${background}`;
+          }
+        }
+
+        const textInstructions = [];
+        if (customPhrase) textInstructions.push(`the exact phrase "${customPhrase}"`);
+        if (phrases.length) {
+          textInstructions.push(`${packSize > 1 ? "these separate sticker phrases" : "the phrase"}: ${phrases.map(p => `"${p}"`).join(", ")}`);
+        }
+        if (fontStyle) textInstructions.push(fontStyle);
+        if (textColor) textInstructions.push(textColor);
+        if (textPlacement) textInstructions.push(textPlacement);
+        if (textEffect && textEffect !== "no text effect") textInstructions.push(textEffect);
+
+        if (textInstructions.length) {
+          prompt += `. Include ${makeList(textInstructions)}. Keep all lettering readable, correctly spelled, and visually balanced`;
+        }
+
+        if (packSize > 1 || stickerType === "matching sticker pack") {
+          prompt += `. Create a coordinated ${packSize}-sticker pack using ${packStyle || "one unified theme with varied reactions and subjects"}. Arrange the collection as a ${packLayout || "playful collection with varied sizes, varied angles, and slight controlled overlap"}. Keep every sticker fully visible, distinct, and separated even when slight overlap is used`;
+        } else {
+          prompt += `. Create one complete standalone sticker with the full outline and all edges visible`;
+        }
+
+        if (extraDetails) {
+          prompt += `. Additional creative direction: ${extraDetails}`;
+        }
+
+        prompt += `. Use crisp smooth sticker edges, high resolution, a clean professional cutout, balanced composition, print-ready detail, polished color separation, and complete uncropped sticker edges. No logos, watermarks, brand marks, random text, misspelled text, clutter, duplicate characters, extra limbs, extra fingers, merged stickers, cropped edges, incomplete outlines, accidental borders, or unwanted backgrounds.`;
+
+        state.generatedPrompt = prompt;
+        previewBox.textContent = prompt;
+        showStatus("Prompt generated.");
+      }
+
+      async function copyPrompt() {
+        if (!state.generatedPrompt) {
+          showStatus("Generate a prompt first.");
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(state.generatedPrompt);
+          showStatus("Prompt copied.");
+        } catch (error) {
+          const textarea = document.createElement("textarea");
+          textarea.value = state.generatedPrompt;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+          showStatus("Prompt copied.");
+        }
+      }
+
+      document.querySelectorAll(".accordion-header").forEach(header => {
+        header.addEventListener("click", event => {
+          if (event.target.closest(".lock-btn")) return;
+          const item = header.closest(".accordion-item");
+          const isOpen = item.classList.toggle("open");
+          header.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+
+      document.querySelectorAll(".lock-btn").forEach(lockBtn => {
+        const toggleLock = event => {
+          event.stopPropagation();
+          const section = lockBtn.closest(".accordion-item");
+          const sectionName = section.dataset.section;
+
+          if (state.locks.has(sectionName)) {
+            state.locks.delete(sectionName);
+            lockBtn.classList.remove("locked");
+            lockBtn.textContent = "🔓";
+            showStatus(`${section.querySelector(".section-title").textContent} unlocked.`);
+          } else {
+            state.locks.add(sectionName);
+            lockBtn.classList.add("locked");
+            lockBtn.textContent = "🔒";
+            showStatus(`${section.querySelector(".section-title").textContent} locked.`);
+          }
+        };
+
+        lockBtn.addEventListener("click", toggleLock);
+        lockBtn.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleLock(event);
+          }
+        });
+      });
+
+      groups.forEach(group => {
+        group.querySelectorAll(".chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            setSelection(group.dataset.group, chip.dataset.value);
+          });
+        });
+      });
+
+      document.getElementById("presetWrap").addEventListener("click", event => {
+        const button = event.target.closest("[data-preset]");
+        if (!button) return;
+        applyPreset(button.dataset.preset);
+      });
+
+      document.getElementById("generateBtn").addEventListener("click", generatePrompt);
+      document.getElementById("randomizeBtn").addEventListener("click", randomizeUnlocked);
+      document.getElementById("clearBtn").addEventListener("click", clearAll);
+      document.getElementById("copyBtn").addEventListener("click", copyPrompt);
+      document.getElementById("heroRandomBtn").addEventListener("click", () => {
+        randomizeUnlocked();
+        document.getElementById("generator").scrollIntoView({ behavior: "smooth" });
+      });
+
+      renderPackPhraseFields(1);
+    })();
+  </script>
+</body>
+</html>
